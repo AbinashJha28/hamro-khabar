@@ -301,7 +301,7 @@ export default function AdminDashboard() {
                           </span>
                         )}
                       </div>
-                      <h4 className="font-bold text-sm text-white line-clamp-1">
+                      <h4 className="*:font-bold text-sm text-white line-clamp-1">
                         {item.title}
                       </h4>
                     </div>

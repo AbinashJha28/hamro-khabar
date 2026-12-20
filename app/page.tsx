@@ -196,9 +196,11 @@ export default function Home() {
         <div className="flex items-center gap-3">
           <span className="bg-red-600 text-white text-xs font-bold px-2 py-1 rounded animate-pulse">LIVE</span>
           <div className="flex items-center gap-2">
-  <Image src="/logo.png" alt="Hamro Khabar Logo" width={32} height={32} className="w-8 h-8 rounded-lg object-cover" />
-  <span className="font-black text-xl text-white">Hamro Khabar</span>
-</div>
+            <div className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center font-black text-sm text-white">
+              H
+            </div>
+            <span className="font-black text-xl text-white">Hamro Khabar</span>
+          </div>
         </div>
 
         <div className="flex items-center gap-3">
