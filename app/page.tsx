@@ -23,7 +23,7 @@ interface Article {
   comments: CommentItem[];
 }
 
-const CATEGORIES = ["All", "Technology", "Education", "Sports", "National", "Business", "Saved ★"] as const;
+const CATEGORIES = ["All", "Technology", "Education", "Sports", "National", "International", "Business", "Saved ★"] as const;
 
 export default function Home() {
   const [articles, setArticles] = useState<Article[]>([]);

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ChangeEvent } from "react";
 import Link from "next/link";
 
 interface CommentItem {
@@ -218,7 +218,7 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-r from-red-950/30 to-neutral-900 border border-red-900/40 rounded-2xl p-6">
+        <div className="bg-linear-to-r from-red-950/30 to-neutral-900 border border-red-900/40 rounded-2xl p-6">
           <span className="text-xs font-semibold uppercase tracking-wider text-red-400">
             🤖 Automated AI News Generator
           </span>
@@ -236,7 +236,9 @@ export default function AdminDashboard() {
             />
             <select
               value={aiCategory}
-              onChange={(e: any) => setAiCategory(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                setAiCategory(e.target.value as Article["category"])
+              }
               className="bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500"
             >
               <option value="Technology">Technology</option>

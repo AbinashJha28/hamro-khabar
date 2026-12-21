@@ -54,7 +54,7 @@ async function fetchFeedGroup(
   category: 'national' | 'international'
 ): Promise<NewsItem[]> {
   const results = await Promise.allSettled(
-    feeds.map(async (feed) => {
+    feeds.map(async (feed): Promise<NewsItem[]> => {
       const parsed = await parser.parseURL(feed.url);
       return (parsed.items || []).slice(0, 10).map((item) => ({
         title: item.title || 'Untitled',
@@ -62,7 +62,7 @@ async function fetchFeedGroup(
         pubDate: item.isoDate || item.pubDate || new Date().toISOString(),
         source: feed.name,
         category,
-        snippet: item.contentSnippet?.slice(0, 160) || '',
+        snippet: item.contentSnippet?.slice(0, 160) || undefined,
         image: extractImage(item),
       }));
     })
