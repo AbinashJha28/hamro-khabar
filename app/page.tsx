@@ -13,7 +13,7 @@ interface CommentItem {
 interface Article {
   id: number;
   title: string;
-  category: "Technology" | "Education" | "Sports" | "National" | "Business";
+  category: "Technology" | "Education" | "Sports" | "National" | "International" | "Business";
   summary: string;
   content: string;
   imageUrl: string;
@@ -40,7 +40,7 @@ export default function Home() {
 
   // Form States
   const [formTitle, setFormTitle] = useState<string>("");
-  const [formCategory, setFormCategory] = useState<"Technology" | "Education" | "Sports" | "National" | "Business">("Technology");
+  const [formCategory, setFormCategory] = useState<Article["category"]>("Technology");
   const [formSummary, setFormSummary] = useState<string>("");
   const [formContent, setFormContent] = useState<string>("");
   const [formImageUrl, setFormImageUrl] = useState<string>("");
@@ -50,24 +50,33 @@ export default function Home() {
   const [commentAuthor, setCommentAuthor] = useState<string>("");
   const [commentText, setCommentText] = useState<string>("");
 
-  useEffect(() => {
-    async function loadNews() {
-      try {
-        setIsLoading(true);
-        const res = await fetch("/api/news");
-        const data = await res.json();
+ async function loadNews() {
+    try {
+      setIsLoading(true);
+      const res = await fetch("/api/news");
+      const data = await res.json();
+      if (Array.isArray(data)) {
         setArticles(data);
-      } catch (err) {
-        console.error("Failed to load news:", err);
-      } finally {
-        setIsLoading(false);
       }
+    } catch (err) {
+      console.error("Failed to load news:", err);
+    } finally {
+      setIsLoading(false);
     }
+  }
+
+  useEffect(() => {
     queueMicrotask(() => {
       const stored = localStorage.getItem("hamro_khabar_saved");
       if (stored) setSavedIds(JSON.parse(stored));
     });
-    loadNews();
+    queueMicrotask(() => {
+      void loadNews();
+    });
+
+    // Auto-refresh every 5 minutes
+    const interval = setInterval(loadNews, 5 * 60 * 1000);
+    return () => clearInterval(interval);
   }, []);
 
   function toggleBookmark(id: number, e: React.MouseEvent) {
@@ -252,7 +261,13 @@ export default function Home() {
             </h2>
             <p className="text-neutral-400 text-xs mt-1">
               Active Category: <strong className="text-red-400">{selectedCategory}</strong> ({filtered.length} stories)
-            </p>
+            </p><button
+            onClick={loadNews}
+            disabled={isLoading}
+            className="mt-3 px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 transition"
+          >
+            {isLoading ? "Refreshing..." : "↻ Refresh Feed"}
+          </button>
           </div>
         </section>
 
@@ -496,6 +511,7 @@ export default function Home() {
                   <option value="Education">Education</option>
                   <option value="Sports">Sports</option>
                   <option value="National">National</option>
+                  <option value="International">International</option>
                   <option value="Business">Business</option>
                 </select>
               </div>
