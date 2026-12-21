@@ -21,6 +21,8 @@ interface Article {
   views: number;
   likes: number;
   comments: CommentItem[];
+  link?: string;
+  source?: string;
 }
 
 const CATEGORIES = ["All", "Technology", "Education", "Sports", "National", "International", "Business", "Saved ★"] as const;

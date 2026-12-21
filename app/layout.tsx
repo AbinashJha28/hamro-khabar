@@ -15,8 +15,15 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Hamro Khabar — Live Nepal & World News",
   description: "Real-time national and international news portal for Nepal.",
+  openGraph: {
+    title: "Hamro Khabar — Live Nepal & World News",
+    description: "Real-time national and international news portal for Nepal.",
+    url: "https://hamro-khabar.vercel.app",
+    siteName: "Hamro Khabar",
+    images: [{ url: "/logo.png" }],
+    type: "website",
+  },
 };
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
