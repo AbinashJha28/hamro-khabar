@@ -377,7 +377,43 @@ export default function Home() {
                           <button onClick={(e) => handleDelete(item.id, e)} className="hover:text-red-400">
                             Delete
                           </button>
-                        </div>
+                        </div><div className="flex items-center gap-3 mt-3 pt-3 border-t border-neutral-800 flex-wrap">
+                  {item.link && (
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-xs font-semibold text-red-400 hover:text-red-300 underline"
+                    >
+                      Read Full Story ↗ {item.source ? `(${item.source})` : ""}
+                    </a>
+                  )}
+
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `${item.title} — ${item.link || "https://hamro-khabar.vercel.app"}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-xs px-2.5 py-1 rounded bg-green-600/20 text-green-400 hover:bg-green-600/30 transition"
+                  >
+                    WhatsApp
+                  </a>
+
+                  <a
+                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+                      item.link || "https://hamro-khabar.vercel.app"
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-xs px-2.5 py-1 rounded bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 transition"
+                  >
+                    Facebook
+                  </a>
+                </div>
                       </div>
                     </div>
                   </article>
