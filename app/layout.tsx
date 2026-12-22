@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: "Hamro Khabar — Live Nepal & World News",
   description: "Real-time national and international news portal for Nepal.",
   verification: {
-    google: "PASTE_YOUR_CODE_HERE",
+    google: "5l2Jze8Co-PJMEkxAq7622xahFy1AZ-CFS69Wm3rbPQ",
   },
   openGraph: {
     title: "Hamro Khabar — Live Nepal & World News",
