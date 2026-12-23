@@ -8,6 +8,7 @@ export interface NewsItem {
   source: string;
   category: 'national' | 'international';
   snippet?: string;
+  content?: string;
   image: string;
 }
 
@@ -50,6 +51,11 @@ function extractImage(item: Parser.Item & CustomItem): string {
   return FALLBACK_IMAGE;
 }
 
+function extractFullText(item: Parser.Item & CustomItem): string {
+  const raw = item['content:encoded'] || item.content || item.contentSnippet || '';
+  return raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 async function fetchFeedGroup(
   feeds: { name: string; url: string }[],
   category: 'national' | 'international'
@@ -65,6 +71,7 @@ async function fetchFeedGroup(
         source: feed.name,
         category,
         snippet: item.contentSnippet?.slice(0, 160) || undefined,
+        content: extractFullText(item),
         image: extractImage(item),
       }));
     })

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getArticleBySlug } from '../../lib/news';
@@ -51,14 +52,19 @@ export default async function NewsDetailPage({
         {article.source} • {article.pubDate}
       </p>
       {article.image && (
-        <img
+        <Image
           src={article.image}
           alt={article.title}
+          width={1200}
+          height={675}
+          sizes="(max-width: 768px) 100vw, 768px"
           className="my-6 w-full rounded-lg object-cover"
         />
       )}
       {article.snippet && (
-        <p className="text-lg leading-relaxed text-gray-800">{article.snippet}</p>
+        <p className="text-lg leading-relaxed text-gray-800 whitespace-pre-line">
+  {article.content || article.snippet}
+</p>
       )}
 
       <div className="mt-6 flex flex-wrap gap-3">

@@ -74,9 +74,25 @@ export async function GET(request: NextRequest) {
 
       return {
         id: item.link || `news-${index}`,
+        slug: item.slug,
         title: item.title,
         summary: item.snippet || '',
         snippet: item.snippet || '',
+        content: item.content || item.snippet || '',
+        link: item.link,
+        source: item.source,
+        pubDate: item.pubDate,
+        date: new Date(item.pubDate).toLocaleDateString(),
+        category: detectCategory(item.title, item.snippet || '', baseCategory),
+        image: item.image,
+        imageUrl: item.image,
+      };return {
+        id: item.link || `news-${index}`,
+        slug: item.slug,
+        title: item.title,
+        summary: item.snippet || '',
+        snippet: item.snippet || '',
+        content: item.content || item.snippet || '',
         link: item.link,
         source: item.source,
         pubDate: item.pubDate,
@@ -85,6 +101,7 @@ export async function GET(request: NextRequest) {
         image: item.image,
         imageUrl: item.image,
       };
+      
     });
 
     return NextResponse.json(articles, {
