@@ -23,6 +23,7 @@ interface Article {
   comments: CommentItem[];
   link?: string;
   source?: string;
+  slug?: string;
 }
 
 const CATEGORIES = ["All", "Technology", "Education", "Sports", "National", "International", "Business", "Saved ★"] as const;
@@ -391,9 +392,13 @@ export default function Home() {
                   )}
 
                   <a
-                    href={`https://wa.me/?text=${encodeURIComponent(
-                      `${item.title} — ${item.link || "https://hamro-khabar.vercel.app"}`
-                    )}`}
+                  href={`https://wa.me/?text=${encodeURIComponent(
+  `${item.title} - ${
+    item.slug
+      ? `https://hamro-khabar.vercel.app/news/${encodeURIComponent(item.slug)}`
+      : "https://hamro-khabar.vercel.app"
+  }`
+)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
@@ -403,9 +408,11 @@ export default function Home() {
                   </a>
 
                   <a
-                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-                      item.link || "https://hamro-khabar.vercel.app"
-                    )}`}
+                   href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+  item.slug
+    ? `https://hamro-khabar.vercel.app/news/${encodeURIComponent(item.slug)}`
+    : "https://hamro-khabar.vercel.app"
+)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}

@@ -1,6 +1,7 @@
 import Parser from 'rss-parser';
 
 export interface NewsItem {
+  slug: string;
   title: string;
   link: string;
   pubDate: string;
@@ -57,6 +58,7 @@ async function fetchFeedGroup(
     feeds.map(async (feed): Promise<NewsItem[]> => {
       const parsed = await parser.parseURL(feed.url);
       return (parsed.items || []).slice(0, 10).map((item) => ({
+        slug: Buffer.from(item.link || item.title || 'news').toString('base64url').slice(0, 32),
         title: item.title || 'Untitled',
         link: (item.link || '#').trim(),
         pubDate: item.isoDate || item.pubDate || new Date().toISOString(),
@@ -87,4 +89,7 @@ export async function getLatestNews(category?: 'national' | 'international') {
   return [...national, ...international].sort(
     (a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime()
   );
+}export async function getArticleBySlug(slug: string): Promise<NewsItem | null> {
+  const articles = await getLatestNews();
+  return articles.find((a) => a.slug === slug) || null;
 }
