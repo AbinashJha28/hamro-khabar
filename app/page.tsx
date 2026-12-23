@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-
+import Link from "next/link";
 interface CommentItem {
   id: number;
   author: string;
@@ -380,15 +380,13 @@ export default function Home() {
                           </button>
                         </div><div className="flex items-center gap-3 mt-3 pt-3 border-t border-neutral-800 flex-wrap">
                   {item.link && (
-                    <a
-                      href={item.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="text-xs font-semibold text-red-400 hover:text-red-300 underline"
-                    >
-                      Read Full Story ↗ {item.source ? `(${item.source})` : ""}
-                    </a>
+                    <Link
+  href={item.slug ? `/news/${encodeURIComponent(item.slug)}` : "/"}
+  onClick={(e) => e.stopPropagation()}
+  className="text-xs px-2.5 py-1 rounded bg-red-600/20 text-red-400 hover:bg-red-600/30 transition"
+>
+  Read Full Story
+</Link>
                   )}
 
                   <a
