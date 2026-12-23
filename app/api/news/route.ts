@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getLatestNews } from '@/app/lib/news';
 
+
 type Category =
   | 'Technology'
   | 'Education'
