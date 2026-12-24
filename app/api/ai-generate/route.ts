@@ -29,6 +29,33 @@ const DB_FILE_PATH =
     ? path.join(os.tmpdir(), "news-db.json")
     : path.join(process.cwd(), "news-db.json");
 
+async function fetchWithRetry(
+  url: string,
+  options: RequestInit,
+  retries = 2
+): Promise<Response> {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const res = await fetch(url, options);
+
+    // Return immediately if it succeeded, isn't a temporary error, or we ran out of retries
+    if (
+      res.ok ||
+      (res.status !== 503 && res.status !== 429) ||
+      attempt === retries
+    ) {
+      return res;
+    }
+
+    const delayMs = (attempt + 1) * 1500;
+    console.warn(
+      `Gemini API returned ${res.status}. Retrying in ${delayMs}ms (attempt ${attempt + 1}/${retries})...`
+    );
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+
+  throw new Error("Max retries reached");
+}
+
 export async function POST(request: Request) {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -54,7 +81,7 @@ Return ONLY valid JSON with this exact shape:
   "summary": "A well-written 2-3 paragraph original news article"
 }`;
 
-    const geminiRes = await fetch(
+    const geminiRes = await fetchWithRetry(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
       {
         method: "POST",
