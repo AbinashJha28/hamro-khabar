@@ -37,8 +37,7 @@ export default function AdminDashboard() {
   const [aiCategory, setAiCategory] = useState<"Technology" | "Education" | "Business" | "Politics" | "Sports">("Technology");
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
 
-  const ADMIN_SECRET = "admin123";
-
+  
   useEffect(() => {
     if (isAuthenticated) {
       fetchArticles();
@@ -58,11 +57,18 @@ export default function AdminDashboard() {
     }
   }
 
-  function handleLogin(e: React.FormEvent) {
+ async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    if (passwordInput === ADMIN_SECRET) {
+    setLoginError(false);
+
+    const res = await fetch("/api/admin-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: passwordInput }),
+    });
+
+    if (res.ok) {
       setIsAuthenticated(true);
-      setLoginError(false);
     } else {
       setLoginError(true);
     }
@@ -126,7 +132,7 @@ export default function AdminDashboard() {
           <div className="mb-4">
             <input
               type="password"
-              placeholder="Admin Password (admin123)"
+              placeholder="Enter Admin Password"
               value={passwordInput}
               onChange={(e) => setPasswordInput(e.target.value)}
               className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500"
@@ -134,7 +140,7 @@ export default function AdminDashboard() {
             />
             {loginError && (
               <p className="text-xs text-red-500 mt-2">
-                Incorrect password. Try &quot;admin123&quot;.
+                Incorrect password. Don&apos;t give up.
               </p>
             )}
           </div>
