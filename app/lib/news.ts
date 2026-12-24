@@ -1,6 +1,10 @@
 import Parser from 'rss-parser';
+import fs from 'fs';
+import path from 'path';
+import os from 'os';
 
 export interface NewsItem {
+  isOriginal?: boolean;
   slug: string;
   title: string;
   link: string;
@@ -96,7 +100,60 @@ export async function getLatestNews(category?: 'national' | 'international') {
   return [...national, ...international].sort(
     (a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime()
   );
-}export async function getArticleBySlug(slug: string): Promise<NewsItem | null> {
-  const articles = await getLatestNews();
-  return articles.find((a) => a.slug === slug) || null;
+}
+
+interface RawPublishedItem {
+  id?: string | number;
+  slug?: string;
+  title?: string;
+  summary?: string;
+  content?: string;
+  date?: string;
+  pubDate?: string;
+  time?: string;
+  category?: string;
+  imageUrl?: string;
+  image?: string;
+}
+
+export function getPublishedArticles(): NewsItem[] {
+  const pathsToCheck =
+    process.env.NODE_ENV === 'production'
+      ? [path.join(os.tmpdir(), 'news-db.json'), path.join(process.cwd(), 'news-db.json')]
+      : [path.join(process.cwd(), 'news-db.json')];
+
+  for (const filePath of pathsToCheck) {
+    try {
+      if (!fs.existsSync(filePath)) continue;
+      const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      const list: RawPublishedItem[] = Array.isArray(raw) ? raw : raw.articles || [];
+
+      return list.map((item, idx) => ({
+        slug: item.slug || `pub-${item.id ?? idx}`,
+        title: item.title || 'Untitled',
+        snippet: item.summary || item.content?.slice(0, 180) || '',
+        content: item.content || item.summary || '',
+        link: '',
+        source: 'Hamro Khabar',
+        pubDate: item.pubDate || item.date || item.time || new Date().toISOString(),
+        category: item.category === 'International' ? 'international' : 'national',
+        image: item.imageUrl || item.image || '/logo.png',
+        isOriginal: true,
+      }));
+    } catch {
+      continue;
+    }
+  }
+  return [];
+}
+
+export async function getArticleBySlug(slug: string): Promise<NewsItem | undefined> {
+  const decoded = decodeURIComponent(slug);
+
+  const published = getPublishedArticles();
+  const localMatch = published.find((a) => a.slug === decoded || a.slug === slug);
+  if (localMatch) return localMatch;
+
+  const rssArticles = await getLatestNews();
+  return rssArticles.find((a) => a.slug === decoded || a.slug === slug);
 }
