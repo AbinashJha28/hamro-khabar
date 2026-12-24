@@ -31,6 +31,14 @@ const DB_FILE_PATH =
 
 export async function POST(request: Request) {
   try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "GEMINI_API_KEY is not configured" },
+        { status: 500 }
+      );
+    }
+
     const body = await request.json();
     const topic = body.topic;
     const category = body.category || "Technology";
@@ -39,15 +47,57 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Topic is required" }, { status: 400 });
     }
 
-    const generatedTitle = `AI Report: ${topic} Growth and Impact Across Kathmandu Valley`;
-    const generatedSummary = `Recent industry analyses highlight significant milestones regarding ${topic}. Stakeholders, local developers, and institutional leaders in Kathmandu report positive shifts, paving the way for enhanced infrastructure, digital transformation, and sustainable expansion throughout Nepal.`;
-    
+    const prompt = `Write an original, objective news report for a Nepali news portal called Hamro Khabar about: "${topic}" (Category: ${category}).
+Return ONLY valid JSON with this exact shape:
+{
+  "title": "A clear, engaging news headline",
+  "summary": "A well-written 2-3 paragraph original news article"
+}`;
+
+    const geminiRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+          },
+        }),
+      }
+    );
+
+    if (!geminiRes.ok) {
+      const errText = await geminiRes.text();
+      console.error("Gemini API Error:", errText);
+      return NextResponse.json(
+        { error: "Gemini API request failed" },
+        { status: 502 }
+      );
+    }
+
+    const geminiData = await geminiRes.json();
+    const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+    if (!rawText) {
+      return NextResponse.json(
+        { error: "Empty response from Gemini" },
+        { status: 502 }
+      );
+    }
+
+    const parsed = JSON.parse(rawText);
+    const generatedTitle = parsed.title || `News Report: ${topic}`;
+    const generatedSummary = parsed.summary || rawText;
+
     const randomImages = [
       "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85",
       "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=900&q=85",
       "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=85",
     ];
-    const imageUrl = randomImages[Math.floor(Math.random() * randomImages.length)];
+    const imageUrl =
+      randomImages[Math.floor(Math.random() * randomImages.length)];
 
     const newArticle: NewsItem = {
       id: Date.now(),
@@ -64,9 +114,9 @@ export async function POST(request: Request) {
         {
           id: Date.now() + 1,
           author: "System Bot",
-          text: `Automatically synthesized via AI analysis on "${topic}".`,
+          text: `Automatically synthesized via Gemini AI on "${topic}".`,
           time: "Just now",
-        }
+        },
       ],
     };
 
@@ -84,6 +134,9 @@ export async function POST(request: Request) {
     return NextResponse.json(newArticle, { status: 201 });
   } catch (err) {
     console.error("AI Generation Error:", err);
-    return NextResponse.json({ error: "Failed to generate AI article" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to generate AI article" },
+      { status: 500 }
+    );
   }
 }
